@@ -1,10 +1,12 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { DomainError } from '@/server/errors';
 import { createEvent } from '@/server/events';
-import { createEventSchema } from '@/server/validation';
+import { cancelRegistration, signUp } from '@/server/registrations';
+import { createEventSchema, signUpSchema } from '@/server/validation';
 import type { FormState } from './form-state';
 
 // redirect() works by throwing, so every call to it stays outside try/catch.
@@ -21,6 +23,35 @@ export async function createEventAction(_: FormState, formData: FormData): Promi
     return failed(error, values);
   }
   redirect(`/events/${eventId}`);
+}
+
+export async function signUpAction(
+  eventId: string,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = textValues(formData, ['name', 'email']);
+  const input = signUpSchema.safeParse(values);
+  if (!input.success) return invalid(input.error, values);
+
+  let token: string;
+  try {
+    token = (await signUp(eventId, input.data)).cancelToken;
+  } catch (error) {
+    return failed(error, values);
+  }
+  // Redirecting puts the private link in the address bar, so a refresh cannot lose it.
+  redirect(`/my-spot/${token}`);
+}
+
+export async function cancelAction(token: string): Promise<FormState> {
+  try {
+    const { eventId } = await cancelRegistration(token);
+    revalidatePath(`/events/${eventId}`);
+    return {};
+  } catch (error) {
+    return failed(error);
+  }
 }
 
 function textValues<K extends string>(formData: FormData, keys: K[]) {

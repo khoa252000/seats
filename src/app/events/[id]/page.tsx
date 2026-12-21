@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { LocalTime } from '@/components/local-time';
 import { EventNotFound } from '@/server/errors';
 import { getPublicEvent } from '@/server/events';
+import { SignUpForm } from './sign-up-form';
 
 type Props = PageProps<'/events/[id]'>;
 
@@ -38,6 +39,22 @@ export default async function EventPage({ params }: Props) {
             : `${event.seatsLeft} of ${event.capacity} seats left`}
         </p>
       </div>
+
+      <section className="rounded-lg border border-slate-200 bg-white p-5">
+        <h2 className="mb-4 text-lg font-semibold">{isFull ? 'Join the waitlist' : 'Sign up'}</h2>
+        {event.hasStarted ? (
+          <p>This event has started, so sign-ups are closed.</p>
+        ) : (
+          <>
+            {isFull && (
+              <p className="mb-4 text-slate-600">
+                If someone cancels, the first person on the waitlist gets the seat automatically.
+              </p>
+            )}
+            <SignUpForm eventId={event.id} isFull={isFull} />
+          </>
+        )}
+      </section>
 
       <div className="grid gap-8 sm:grid-cols-2">
         <NameList title="Attendees" names={event.attendees} empty="Nobody has signed up yet." />
