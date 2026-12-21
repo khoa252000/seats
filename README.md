@@ -40,6 +40,10 @@ npm run dev
 | `npm run test:smoke` | Posts the forms without JavaScript to the running app from `docker compose up`. |
 | `npm run typecheck`, `npm run lint` | Static checks |
 
+If you changed `DB_PORT`, use the same port in `DATABASE_URL` in `.env`, and set `TEST_DATABASE_URL`
+for `npm test` (default `postgresql://seats:seats@localhost:5433/seats_test`). If you changed
+`APP_PORT`, set `BASE_URL` for the smoke test.
+
 ## Try it
 
 1. Create an event with capacity 1.
@@ -70,7 +74,8 @@ npm run dev
 **A row lock keeps the seat count right.** Counting the taken seats and then adding a sign-up is a
 race: two people can both see the last seat. Every sign-up and cancel first locks the event's row
 (`SELECT … FOR UPDATE`), so changes to one event happen one at a time, while different events do not
-block each other. The cost is that a very popular event handles its sign-ups in a queue. I preferred
+block each other. The cost is that sign-ups for a very popular event wait for each other, and in a big
+enough burst the last ones time out and are asked to try again. I preferred
 this to `SERIALIZABLE` transactions, which need retry logic around every write, and to a stored seat
 counter, which can drift away from the actual sign-ups.
 
