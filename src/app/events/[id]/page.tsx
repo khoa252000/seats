@@ -41,7 +41,9 @@ export default async function EventPage({ params }: Props) {
       </div>
 
       <section className="rounded-lg border border-slate-200 bg-white p-5">
-        <h2 className="mb-4 text-lg font-semibold">{isFull ? 'Join the waitlist' : 'Sign up'}</h2>
+        <h2 className="mb-4 text-lg font-semibold">
+          {isFull && !event.hasStarted ? 'Join the waitlist' : 'Sign up'}
+        </h2>
         {event.hasStarted ? (
           <p>This event has started, so sign-ups are closed.</p>
         ) : (
