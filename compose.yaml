@@ -1,0 +1,47 @@
+# Local use only: the database password is not a secret and ports bind to localhost.
+name: seats
+
+x-database-url: &database-url postgresql://seats:seats@db:5432/seats
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: seats
+      POSTGRES_PASSWORD: seats
+      POSTGRES_DB: seats
+    ports:
+      - '127.0.0.1:${DB_PORT:-5433}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # -h 127.0.0.1: the image's temporary init server only listens on the socket.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U seats -d seats']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: app
+    environment:
+      DATABASE_URL: *database-url
+    ports:
+      - '127.0.0.1:${APP_PORT:-3000}:3000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:
