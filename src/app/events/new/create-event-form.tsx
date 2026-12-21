@@ -5,8 +5,8 @@ import { createEventAction } from '@/app/actions';
 import { Field, FormMessage, SubmitButton } from '@/components/form';
 
 /** The picker's value has no time zone. Only the browser knows which one was meant. */
-function toUtc(local: FormDataEntryValue | null) {
-  const date = new Date(String(local));
+function toUtc(local: string) {
+  const date = new Date(local);
   return Number.isNaN(date.getTime()) ? '' : date.toISOString();
 }
 
@@ -15,12 +15,16 @@ export function CreateEventForm() {
 
   return (
     <form
-      action={(formData) => {
-        formData.set('startsAt', toUtc(formData.get('startsAtLocal')));
-        submit(formData);
+      action={submit}
+      // Runs before React reads the form. Without JavaScript the field stays empty and the
+      // server refuses, rather than guessing a time zone.
+      onSubmit={({ currentTarget: form }) => {
+        const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+        field('startsAt').value = toUtc(field('startsAtLocal').value);
       }}
       className="space-y-5"
     >
+      <input type="hidden" name="startsAt" />
       <FormMessage>{state.message}</FormMessage>
       <Field
         label="Title"

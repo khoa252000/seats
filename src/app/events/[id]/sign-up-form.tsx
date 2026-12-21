@@ -5,10 +5,11 @@ import { signUpAction } from '@/app/actions';
 import { Field, FormMessage, SubmitButton } from '@/components/form';
 
 export function SignUpForm({ eventId, isFull }: { eventId: string; isFull: boolean }) {
-  const [state, submit, pending] = useActionState(signUpAction.bind(null, eventId), {});
+  const [state, submit, pending] = useActionState(signUpAction, {});
 
   return (
     <form action={submit} className="space-y-5">
+      <input type="hidden" name="eventId" value={eventId} />
       <FormMessage>{state.message}</FormMessage>
       <Field
         label="Name"

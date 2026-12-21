@@ -10,9 +10,20 @@ import { createEventSchema, signUpSchema } from '@/server/validation';
 import type { FormState } from './form-state';
 
 // redirect() works by throwing, so every call to it stays outside try/catch.
+//
+// Ids and tokens arrive as hidden fields, not through action.bind(). Binding during render gives
+// React a new promise on every attempt, and rendering a failed submit without client JavaScript
+// then never finishes (tests/smoke.mjs).
 
 export async function createEventAction(_: FormState, formData: FormData): Promise<FormState> {
   const values = textValues(formData, ['title', 'startsAt', 'startsAtLocal', 'capacity']);
+  if (values.startsAtLocal && !values.startsAt) {
+    return {
+      message:
+        'Creating an event needs JavaScript, to know your time zone. Turn it on, or let the page finish loading, then try again.',
+      values,
+    };
+  }
   const input = createEventSchema.safeParse(values);
   if (!input.success) return invalid(input.error, values);
 
@@ -25,12 +36,8 @@ export async function createEventAction(_: FormState, formData: FormData): Promi
   redirect(`/events/${eventId}`);
 }
 
-export async function signUpAction(
-  eventId: string,
-  _: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const values = textValues(formData, ['name', 'email']);
+export async function signUpAction(_: FormState, formData: FormData): Promise<FormState> {
+  const { eventId, ...values } = textValues(formData, ['eventId', 'name', 'email']);
   const input = signUpSchema.safeParse(values);
   if (!input.success) return invalid(input.error, values);
 
@@ -44,7 +51,8 @@ export async function signUpAction(
   redirect(`/my-spot/${token}`);
 }
 
-export async function cancelAction(token: string): Promise<FormState> {
+export async function cancelAction(_: FormState, formData: FormData): Promise<FormState> {
+  const { token } = textValues(formData, ['token']);
   try {
     const { eventId } = await cancelRegistration(token);
     revalidatePath(`/events/${eventId}`);

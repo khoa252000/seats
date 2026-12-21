@@ -17,7 +17,8 @@
     "test": "vitest run",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "test:smoke": "node --test tests/smoke.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
