@@ -13,7 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
         <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto max-w-3xl px-4 py-4">
-            <Link href="/" className="text-lg font-semibold">
+            <Link href="/" className="text-lg font-semibold tracking-tight">
               Seats
             </Link>
           </div>

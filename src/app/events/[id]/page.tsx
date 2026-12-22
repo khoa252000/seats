@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { LocalTime } from '@/components/local-time';
+import { SeatMeter } from '@/components/seat-meter';
 import { EventNotFound } from '@/server/errors';
 import { getPublicEvent } from '@/server/events';
 import { SignUpForm } from './sign-up-form';
@@ -29,15 +30,13 @@ export default async function EventPage({ params }: Props) {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold break-words">{event.title}</h1>
+        <h1 className="text-2xl font-semibold break-words">{event.title}</h1>
         <p className="mt-1 text-slate-600">
           <LocalTime iso={event.startsAt.toISOString()} />
         </p>
-        <p className="mt-3 text-lg font-medium">
-          {isFull
-            ? `Full (capacity ${event.capacity})`
-            : `${event.seatsLeft} of ${event.capacity} seats left`}
-        </p>
+        <div className="mt-4 max-w-sm">
+          <SeatMeter capacity={event.capacity} seatsLeft={event.seatsLeft} />
+        </div>
       </div>
 
       <section className="rounded-lg border border-slate-200 bg-white p-5">
@@ -69,20 +68,25 @@ export default async function EventPage({ params }: Props) {
 function NameList({ title, names, empty }: { title: string; names: string[]; empty: string }) {
   return (
     <section>
-      <h2 className="text-lg font-semibold">
-        {title} ({names.length})
+      <h2 className="mb-2 text-lg font-semibold">
+        {title} <span className="font-normal text-slate-600">({names.length})</span>
       </h2>
-      {names.length === 0 ? (
-        <p className="mt-2 text-slate-600">{empty}</p>
-      ) : (
-        <ol className="mt-2 list-decimal space-y-1 pl-6">
-          {names.map((name, index) => (
-            <li key={index} className="break-words">
-              {name}
-            </li>
-          ))}
-        </ol>
-      )}
+      <div className="rounded-lg border border-slate-200 bg-white">
+        {names.length === 0 ? (
+          <p className="px-4 py-3 text-slate-600">{empty}</p>
+        ) : (
+          <ol className="divide-y divide-slate-200">
+            {names.map((name, index) => (
+              <li key={index} className="flex gap-3 px-4 py-2">
+                <span className="w-6 shrink-0 text-right text-slate-500 tabular-nums">
+                  {index + 1}
+                </span>
+                <span className="min-w-0 break-words">{name}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
     </section>
   );
 }

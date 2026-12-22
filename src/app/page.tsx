@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LocalTime } from '@/components/local-time';
+import { SeatMeter } from '@/components/seat-meter';
 import { listEvents } from '@/server/events';
 
 // Without this the list would be rendered once, at build time.
@@ -13,7 +14,7 @@ export default async function HomePage() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Events</h1>
+        <h1 className="text-2xl font-semibold">Events</h1>
         <Link
           href="/events/new"
           className="rounded-md bg-indigo-700 px-4 py-2 font-medium text-white hover:bg-indigo-800"
@@ -23,7 +24,18 @@ export default async function HomePage() {
       </div>
 
       {upcoming.length === 0 ? (
-        <p className="text-slate-600">No upcoming events. Create the first one.</p>
+        <div className="rounded-lg border border-dashed border-slate-300 bg-white px-4 py-8 text-center">
+          <h2 className="font-semibold">No upcoming events</h2>
+          <p className="mt-1 text-slate-600">
+            Create one, then share its page so people can sign up.
+          </p>
+          <Link
+            href="/events/new"
+            className="mt-4 inline-block rounded-md bg-indigo-700 px-4 py-2 font-medium text-white hover:bg-indigo-800"
+          >
+            Create event
+          </Link>
+        </div>
       ) : (
         <EventList events={upcoming} />
       )}
@@ -40,29 +52,27 @@ export default async function HomePage() {
 
 function EventList({ events }: { events: Awaited<ReturnType<typeof listEvents>> }) {
   return (
-    <ul className="space-y-3">
+    <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
       {events.map((event) => (
         <li key={event.id}>
           <Link
             href={`/events/${event.id}`}
-            className="flex flex-wrap justify-between gap-x-4 gap-y-1 rounded-lg border border-slate-200 bg-white p-4 hover:border-indigo-700"
+            className="grid gap-3 p-4 hover:bg-slate-50 sm:grid-cols-[1fr_12rem] sm:items-center"
           >
             <span className="min-w-0">
-              <span className="block font-medium break-words">{event.title}</span>
+              <span className="block font-medium break-words text-indigo-700">{event.title}</span>
               <span className="text-sm text-slate-600">
                 <LocalTime iso={event.startsAt.toISOString()} />
               </span>
             </span>
-            <span className="text-sm text-slate-700">{seatsLabel(event)}</span>
+            {event.hasStarted ? (
+              <span className="text-sm text-slate-600">Closed</span>
+            ) : (
+              <SeatMeter capacity={event.capacity} seatsLeft={event.seatsLeft} />
+            )}
           </Link>
         </li>
       ))}
     </ul>
   );
-}
-
-function seatsLabel(event: { hasStarted: boolean; seatsLeft: number; capacity: number }) {
-  if (event.hasStarted) return 'Closed';
-  if (event.seatsLeft === 0) return 'Full, waitlist open';
-  return `${event.seatsLeft} of ${event.capacity} seats left`;
 }
