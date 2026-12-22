@@ -174,4 +174,5 @@ Not trusted, and checked:
 
 ## Time spent
 
-About 2 to 3 hours in total.
+About 2 to 3 hours of work in total, spread over several sittings, so the commit times cover a longer
+period.
