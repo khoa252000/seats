@@ -78,5 +78,10 @@ function invalid(error: z.ZodError, values: FormState['values']): FormState {
 function failed(error: unknown, values?: FormState['values']): FormState {
   if (error instanceof DomainError) return { message: error.message, values };
   console.error(error);
-  return { message: 'Something went wrong on our side. Please try again.', values };
+  return {
+    message: values
+      ? 'Something went wrong on our side. What you typed is still here, so please try again.'
+      : 'Something went wrong on our side. Please try again.',
+    values,
+  };
 }

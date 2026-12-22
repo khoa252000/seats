@@ -37,7 +37,7 @@ async function submitWithoutJs(path, fields) {
 test('an invalid email comes back with an error and the typed values', async () => {
   const { status, html } = await submitWithoutJs(openEvent, { name: 'Zed', email: 'zed@bad' });
   assert.equal(status, 200);
-  assert.match(html, /Enter a valid email address/);
+  assert.match(html, /Enter an email address like/);
   assert.match(html, /value="Zed"/);
   assert.match(html, /value="zed@bad"/);
 });

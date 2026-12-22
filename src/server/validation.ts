@@ -14,7 +14,7 @@ export const createEventSchema = z.object({
   startsAt: z.iso
     .datetime({ error: 'Choose a valid date and time.' })
     .transform((value) => new Date(value))
-    .refine((date) => date.getTime() > Date.now(), 'The event must start in the future.'),
+    .refine((date) => date.getTime() > Date.now(), 'Choose a time in the future.'),
   capacity: z
     .string()
     .trim()
@@ -34,7 +34,7 @@ export const signUpSchema = z.object({
     .string()
     .trim()
     .max(254, 'Email is too long.')
-    .pipe(z.email('Enter a valid email address.')),
+    .pipe(z.email('Enter an email address like name@example.com.')),
 });
 
 export const eventIdSchema = z.uuid();
