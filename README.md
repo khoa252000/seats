@@ -140,8 +140,36 @@ the one-off migration image does. The fix npm offers is a downgrade to Prisma 6,
 
 ## AI usage notes
 
-TODO
+I built this with Claude Code. One Claude session wrote the code. A second Claude session reviewed
+each slice on its own and ran the app itself, and read-only review agents (concurrency, security,
+submission, git) checked the changes. The project rules in `CLAUDE.md` require tests on a real
+database, proof that the concurrency tests can fail, and a review before each commit. Three times
+the AI's output was rejected or changed:
+
+1. **A failed form submit hung the server.** The AI bound the event id to the Server Action during
+   render (`signUpAction.bind(null, eventId)`). With JavaScript on, everything worked and the
+   browser test passed. The reviewing session then posted the form the way a browser does before the
+   page's JavaScript has loaded. One invalid email made the request hang forever and left the server
+   at 100% CPU. A CPU profile pointed into React's `useActionState`: each render created a new bound
+   action, so React kept retrying. The id is now a hidden field, and `tests/smoke.mjs` posts the forms
+   without JavaScript, with a hard timeout (commit `d499474`).
+2. **A concurrency test that could not fail.** The first double-cancel test still passed with the
+   `FOR UPDATE` lock removed, so it proved nothing. The calls were not really parallel: each one waited
+   for its own database connection to open. The tests now open the connections first. With the lock
+   removed, three tests fail (all 20 people got one of the 5 seats).
+3. **A status page that could say "position 0".** The private page read the status, then counted the
+   waitlist position in a second query. A review agent pointed out that a promotion in between gives
+   "waitlisted, position 0". Both reads now share one snapshot.
+
+Not trusted, and checked:
+
+- Concurrency: the lock-removal check above, plus 30 parallel sign-ups over HTTP against the running
+  app (exactly the free seats were confirmed).
+- "Runs with one command": a fresh clone, started with `docker compose up` under its own project name.
+- The full flow in headless Chrome at phone width and in a non-UTC time zone, including a
+  double-clicked cancel and the database going down.
+- Data exposure: the page HTML and the server logs were searched for emails and private links.
 
 ## Time spent
 
-TODO
+About 2 to 3 hours in total.
