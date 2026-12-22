@@ -49,7 +49,8 @@ for `npm test` (default `postgresql://seats:seats@localhost:5433/seats_test`). I
 1. Create an event with capacity 1.
 2. Sign up twice with different emails. The second person is number 1 on the waitlist. Keep both
    private links.
-3. Open the first link and cancel. Reload the second link: that person now has the seat.
+3. Open the first link, press **Cancel my spot…**, then **Yes, cancel my spot**. Reload the second
+   link: that person now has the seat.
 
 ## Assumptions
 
@@ -90,7 +91,8 @@ email covers active sign-ups only. Checking first in code would have the same ra
 Prisma cannot describe this index, so it is written by hand in the migration.
 
 **The private link works like a password.** It holds 32 random bytes and the database keeps only a
-SHA-256 hash. Opening the link never cancels anything; that takes a button press (a POST), so link
+SHA-256 hash. Opening the link never cancels anything. Cancelling takes two clicks, a confirm step
+and then a POST, so link
 previews and email scanners cannot do it. Sign-up redirects to this page, so a refresh does not lose
 the link. The trade-off is that the link stays in the browser history.
 
@@ -148,7 +150,7 @@ the AI's output was rejected or changed:
 
 1. **A failed form submit hung the server.** The AI bound the event id to the Server Action during
    render (`signUpAction.bind(null, eventId)`). With JavaScript on, everything worked and the
-   browser test passed. The reviewing session then posted the form the way a browser does before the
+   manual browser check passed. The reviewing session then posted the form the way a browser does before the
    page's JavaScript has loaded. One invalid email made the request hang forever and left the server
    at 100% CPU. A CPU profile pointed into React's `useActionState`: each render created a new bound
    action, so React kept retrying. The id is now a hidden field, and `tests/smoke.mjs` posts the forms
@@ -167,7 +169,7 @@ Not trusted, and checked:
   app (exactly the free seats were confirmed).
 - "Runs with one command": a fresh clone, started with `docker compose up` under its own project name.
 - The full flow in headless Chrome at phone width and in a non-UTC time zone, including a
-  double-clicked cancel and the database going down.
+  double-clicked sign-up, the two-step cancel and the database going down.
 - Data exposure: the page HTML and the server logs were searched for emails and private links.
 
 ## Time spent
