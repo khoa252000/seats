@@ -32,7 +32,7 @@ export default async function MySpotPage({ params }: PageProps<'/my-spot/[token]
   return (
     <div className="space-y-8">
       <div role="status">
-        <h1 className="text-2xl font-bold">{heading}</h1>
+        <h1 className="text-2xl font-semibold">{heading}</h1>
         <p className="mt-2 break-words">
           {name}, for{' '}
           <Link href={`/events/${event.id}`} className="font-medium text-indigo-700 underline">
@@ -60,7 +60,7 @@ export default async function MySpotPage({ params }: PageProps<'/my-spot/[token]
         (event.hasStarted ? (
           <p>This event has started, so it is too late to cancel.</p>
         ) : (
-          <CancelForm token={token} />
+          <CancelForm token={token} hasSeat={status === 'confirmed'} />
         ))}
     </div>
   );
